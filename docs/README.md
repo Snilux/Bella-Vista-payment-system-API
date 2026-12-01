@@ -11,6 +11,7 @@ Resumen del análisis (Fase 1), del diseño (Fase 2) y del plan de implementaci�
 | [api.md](api.md)                   | Convenciones, endpoints, permisos y códigos de error                         |
 | [estructura.md](estructura.md)     | Cómo se organiza un módulo, convenciones de código y plan de implementación (bloques de BD y pasos de la API) |
 | [glosario.md](glosario.md)         | Traducción español → inglés de módulos, tablas, columnas y enums para el código |
+| [despliegue-pruebas.md](despliegue-pruebas.md) | Ambiente de pruebas en Railway y APK con EAS: variables, redespliegue y recompilación |
 
 ## Arranque inicial (D-27)
 
