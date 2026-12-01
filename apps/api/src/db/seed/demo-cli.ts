@@ -20,7 +20,8 @@ import { loadEnv } from '../../config/env.js';
 import { businessDate } from '../../lib/dates.js';
 import { createDb } from '../client.js';
 import { agreement, roleAssignment, userAccount } from '../schema/index.js';
-import { createSeedLogger } from './cli-support.js';
+import { createSeedLogger, loadTestSeedEnv } from './cli-support.js';
+import { assertDevSeedAllowed, DEV_PASSWORD, DevSeedRefusedError } from './dev-data.js';
 
 // `pnpm db:seed:demo`: more test data on top of `pnpm db:seed:dev`, loaded THROUGH THE API (the
 // same rules, transactions, idempotency and audit log as the app), so every screen has
@@ -28,14 +29,18 @@ import { createSeedLogger } from './cli-support.js';
 // collects there in support), pending handovers, a suspension, extra charges, connection
 // requests in every status, income and expenses, the plumber and approvals for the president.
 // Dates are relative to today. It runs once: the marker agreement says it already ran.
-// Refuses NODE_ENV=production.
+// Refuses NODE_ENV=production unless SEED_DEMO=true (a production build deployed only for testing).
 
 const MARKER_TOPIC = 'Datos de prueba ampliados (pnpm db:seed:demo)';
 
 const env = loadEnv();
 const log = createSeedLogger(env);
-if (env.NODE_ENV === 'production') {
-  log.error('pnpm db:seed:demo no se ejecuta con NODE_ENV=production: solo carga datos de prueba.');
+const testEnv = loadTestSeedEnv();
+try {
+  assertDevSeedAllowed({ nodeEnv: env.NODE_ENV, seedDemo: testEnv.SEED_DEMO }, 'pnpm db:seed:demo');
+} catch (error) {
+  if (!(error instanceof DevSeedRefusedError)) throw error;
+  log.error(error.message);
   process.exit(1);
 }
 
@@ -477,7 +482,7 @@ try {
   process.stdout.write(
     [
       '',
-      '  Datos de prueba ampliados cargados (contraseña de todas las cuentas: desarrollo-bella-vista):',
+      `  Datos de prueba ampliados cargados (contraseña de todas las cuentas: ${testEnv.DEMO_PASSWORD === undefined ? DEV_PASSWORD : 'la de DEMO_PASSWORD'}):`,
       ...summary.map((line) => `  - ${line}`),
       '',
       '  Guía para probarlos: README → «Datos de prueba ampliados».',

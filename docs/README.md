@@ -11,6 +11,7 @@ Resumen del análisis (Fase 1), del diseño (Fase 2) y del plan de implementaci�
 | [api.md](api.md)                   | Convenciones, endpoints, permisos y códigos de error                         |
 | [estructura.md](estructura.md)     | Cómo se organiza un módulo, convenciones de código y plan de implementación (bloques de BD y pasos de la API) |
 | [glosario.md](glosario.md)         | Traducción español → inglés de módulos, tablas, columnas y enums para el código |
+| [despliegue-pruebas.md](despliegue-pruebas.md) | Ambiente de pruebas en Railway y APK con EAS: variables, redespliegue y recompilación |
 
 ## Arranque inicial (D-27)
 
@@ -22,7 +23,7 @@ El sistema se inicializa **una sola vez**, con las migraciones ya aplicadas:
 
 Si ya existe un superadministrador, `pnpm db:seed` no hace nada y lo informa. En producción (sin `tsx`) se ejecuta con `node dist/db/seed/seed-cli.js` desde `apps/api`.
 
-`pnpm db:seed:dev` carga datos de prueba encima del arranque (secciones, manzanas, jefes con cuenta, homónimos, tomas con varias familias, tarifas históricas y algunos pagos) e imprime las cuentas de desarrollo y su contraseña. También le asigna esa contraseña al superadministrador del arranque, sin obligar a cambiarla, cada vez que se ejecuta (aunque los datos ya existan), para que todos los cargos entren con una contraseña conocida (ver «Cuentas de desarrollo» en el README de la raíz). Se niega a correr con `NODE_ENV=production` o sin arranque previo; si ya hay secciones registradas, no carga datos.
+`pnpm db:seed:dev` carga datos de prueba encima del arranque (secciones, manzanas, jefes con cuenta, homónimos, tomas con varias familias, tarifas históricas y algunos pagos) e imprime las cuentas de desarrollo y su contraseña. También le asigna esa contraseña al superadministrador del arranque, sin obligar a cambiarla, cada vez que se ejecuta (aunque los datos ya existan), para que todos los cargos entren con una contraseña conocida (ver «Cuentas de desarrollo» en el README de la raíz). Se niega a correr con `NODE_ENV=production` (salvo con `SEED_DEMO=true`, que marca un ambiente solo de pruebas, ver [despliegue-pruebas.md](despliegue-pruebas.md)) o sin arranque previo; si ya hay secciones registradas, no carga datos.
 
 ## Documentos en Notion
 

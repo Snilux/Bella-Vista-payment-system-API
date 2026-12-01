@@ -95,7 +95,7 @@ La API se conecta como `agua_api`, con permisos limitados. Su contraseña sale *
 
 ## Datos de desarrollo
 
-Con la base migrada, cargue el arranque y los datos de prueba (solo en desarrollo: `pnpm db:seed:dev` se niega con `NODE_ENV=production`):
+Con la base migrada, cargue el arranque y los datos de prueba (solo en desarrollo: `pnpm db:seed:dev` se niega con `NODE_ENV=production`, salvo con `SEED_DEMO=true` en un ambiente solo de pruebas):
 
 ```bash
 cp arranque.example.json arranque.json   # la primera vez
@@ -105,7 +105,7 @@ pnpm db:seed:dev                         # secciones, manzanas, personas, tomas,
 
 ### Cuentas de desarrollo
 
-Todas usan la contraseña `desarrollo-bella-vista` y no piden cambiarla. `pnpm db:seed:dev` también se la asigna al superadministrador del arranque (cada vez que se ejecuta, aunque los datos ya existan). También deja la cuota de apertura en $1,500.00 si no tiene importe, para poder aprobar solicitudes de toma; las tarifas de desarrollo ($40.00 desde 2025-01 y $50.00 desde 2026-01) ya están autorizadas. Además deja cerrados los cortes mensuales de todas las cajas hasta dos meses antes del actual (contados sin diferencia), porque un mes solo se cierra después del anterior: así el corte del mes pasado se puede hacer, revisar y cerrar desde la app (J-05, T-13, R-04).
+Todas usan la contraseña `desarrollo-bella-vista` y no piden cambiarla. Si la variable `DEMO_PASSWORD` existe (16 caracteres o más), `pnpm db:seed:dev` usa esa contraseña en su lugar y no la imprime: así se hace en el ambiente de pruebas desplegado ([docs/despliegue-pruebas.md](docs/despliegue-pruebas.md)). `pnpm db:seed:dev` también se la asigna al superadministrador del arranque (cada vez que se ejecuta, aunque los datos ya existan). También deja la cuota de apertura en $1,500.00 si no tiene importe, para poder aprobar solicitudes de toma; las tarifas de desarrollo ($40.00 desde 2025-01 y $50.00 desde 2026-01) ya están autorizadas. Además deja cerrados los cortes mensuales de todas las cajas hasta dos meses antes del actual (contados sin diferencia), porque un mes solo se cierra después del anterior: así el corte del mes pasado se puede hacer, revisar y cerrar desde la app (J-05, T-13, R-04).
 
 | Usuario | Cargo | Manzana |
 |---|---|---|
@@ -128,7 +128,7 @@ Para que cada pantalla tenga algo que mostrar, después de `pnpm db:seed:dev` ej
 pnpm db:seed:demo
 ```
 
-Carga los casos **a través de la API** (mismas reglas, bitácora y cajas que la app) con fechas relativas a hoy, y al final imprime un resumen con los folios. Se ejecuta una sola vez: la segunda avisa que ya se cargaron y no hace nada. Si un paso falla, lo anterior se queda; para empezar de cero borre los datos de la base (en [Mantenimiento](#mantenimiento)) y repita `pnpm db:migrate`, `pnpm db:seed`, `pnpm db:seed:dev` y `pnpm db:seed:demo`. No se ejecuta con `NODE_ENV=production`.
+Carga los casos **a través de la API** (mismas reglas, bitácora y cajas que la app) con fechas relativas a hoy, y al final imprime un resumen con los folios. Se ejecuta una sola vez: la segunda avisa que ya se cargaron y no hace nada. Si un paso falla, lo anterior se queda; para empezar de cero borre los datos de la base (en [Mantenimiento](#mantenimiento)) y repita `pnpm db:migrate`, `pnpm db:seed`, `pnpm db:seed:dev` y `pnpm db:seed:demo`. No se ejecuta con `NODE_ENV=production`, salvo con `SEED_DEMO=true` (ambiente solo de pruebas, [docs/despliegue-pruebas.md](docs/despliegue-pruebas.md)).
 
 Qué agrega y cómo probarlo (todas las cuentas usan `desarrollo-bella-vista`):
 

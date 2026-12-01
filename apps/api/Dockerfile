@@ -24,7 +24,9 @@ COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --chown=node:node apps/api/package.json apps/api/
 COPY --chown=node:node apps/mobile/package.json apps/mobile/
 COPY --chown=node:node packages/shared/package.json packages/shared/
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store,uid=1000,gid=1000 \
+# The cache id carries the prefix Railway requires (s/<service id>-) for the test deployment
+# (docs/despliegue-pruebas.md); locally it is just the name of the pnpm store cache.
+RUN --mount=type=cache,id=s/13625e00-d3db-442d-a8cf-0723a9bdd968-pnpm-store,target=/pnpm/store,uid=1000,gid=1000 \
     pnpm install --frozen-lockfile
 
 # ---------- Development: code is mounted as a volume by docker-compose ----------

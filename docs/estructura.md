@@ -96,7 +96,7 @@ Fuente: documento 3.1 de Notion. **Antes de cada bloque, revisa 3.1 en Notion; s
   - La caja del comité, las categorías de gasto (electricidad, reparaciones, materiales, instalaciones, salario del fontanero, otros) y los conceptos (apertura de toma, reinstalación, reparación a usuario) sin importe; el tesorero captura los importes desde la app.
   - Registros técnicos en la bitácora.
 - Si ya existe un superadministrador, no hace nada y lo informa.
-- `pnpm db:seed:dev` carga datos de desarrollo (secciones, manzanas, jefes, homónimos, tomas con varias familias, tarifas históricas y algunos pagos) y se niega a ejecutarse si `NODE_ENV=production`.
+- `pnpm db:seed:dev` carga datos de desarrollo (secciones, manzanas, jefes, homónimos, tomas con varias familias, tarifas históricas y algunos pagos) y se niega a ejecutarse si `NODE_ENV=production`, salvo con `SEED_DEMO=true` (ambiente solo de pruebas).
 
 ### API
 
