@@ -12,7 +12,14 @@
       "supportsTablet": false
     },
     "android": {
+      "package": "mx.aguabellavista.app",
       "softwareKeyboardLayoutMode": "pan"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9ddcf96c-905e-4cca-990e-5d62b2a434e7"
+      }
+    },
+    "owner": "velgrynd"
   }
 }
