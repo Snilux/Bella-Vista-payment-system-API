@@ -18,7 +18,14 @@ import {
 
 const env = loadSeedEnv();
 const log = createSeedLogger(env);
-const options: DevSeedOptions = { nodeEnv: env.NODE_ENV, seedDemo: loadTestSeedEnv().SEED_DEMO };
+const testEnv = loadTestSeedEnv();
+const options: DevSeedOptions = {
+  nodeEnv: env.NODE_ENV,
+  seedDemo: testEnv.SEED_DEMO,
+  ...(testEnv.DEMO_PASSWORD !== undefined && { password: testEnv.DEMO_PASSWORD }),
+};
+// DEMO_PASSWORD is a secret of a deployed environment: its value never reaches the output.
+const passwordLabel = testEnv.DEMO_PASSWORD === undefined ? DEV_PASSWORD : 'la de DEMO_PASSWORD';
 
 try {
   assertDevSeedAllowed(options);
@@ -33,7 +40,9 @@ try {
   const result = await runDevSeed(db, options);
   const superadmin = await applyDevSuperadminPassword(db, options);
   if (superadmin.changed) {
-    log.info(`El superadministrador ${superadmin.username} ahora usa la contraseña de desarrollo.`);
+    log.info(
+      `El superadministrador ${superadmin.username} ahora usa la contraseña de las cuentas de prueba.`,
+    );
   }
   const openingFee = await applyDevOpeningFee(db, options);
   if (openingFee.changed) {
@@ -51,7 +60,7 @@ try {
   if (result.status === 'already_seeded') {
     log.warn('La base ya tiene secciones registradas; no se cargaron datos de desarrollo.');
     process.stdout.write(
-      `\n  Cuentas de desarrollo (contraseña: ${DEV_PASSWORD}): vea "Cuentas de desarrollo" en el README.\n\n`,
+      `\n  Cuentas de desarrollo (contraseña: ${passwordLabel}): vea "Cuentas de desarrollo" en el README.\n\n`,
     );
   } else {
     const { counts } = result;
@@ -61,7 +70,7 @@ try {
     process.stdout.write(
       [
         '',
-        `  Cuentas de desarrollo (contraseña: ${DEV_PASSWORD})`,
+        `  Cuentas de desarrollo (contraseña: ${passwordLabel})`,
         `  ${superadmin.username.padEnd(14)} superadmin`,
         ...result.accounts.map((a) => `  ${a.username.padEnd(14)} ${a.role}`),
         '',

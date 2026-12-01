@@ -308,6 +308,34 @@ describe.skipIf(!testDatabaseUrl)('pnpm db:seed:dev (development data)', () => {
       }),
   );
 
+  it(
+    'gives every test account DEMO_PASSWORD instead of the development one',
+    {
+      timeout: 60_000,
+    },
+    () =>
+      withSeedDatabase(async (db) => {
+        await bootstrap(db);
+        const options = {
+          nodeEnv: 'production',
+          seedDemo: true,
+          password: 'contrasena-de-prueba-123',
+        };
+        await runDevSeed(db, options);
+        expect((await applyDevSuperadminPassword(db, options)).changed).toBe(true);
+        for (const username of ['admin', 'jm.s1m01']) {
+          const [account] = await db
+            .select()
+            .from(userAccount)
+            .where(eq(userAccount.username, username));
+          expect(await verifyPassword(account?.passwordHash ?? '', options.password)).toBe(true);
+          expect(await verifyPassword(account?.passwordHash ?? '', DEV_PASSWORD)).toBe(false);
+        }
+        // Already applied: a second run changes nothing.
+        expect((await applyDevSuperadminPassword(db, options)).changed).toBe(false);
+      }),
+  );
+
   it('requires the initial bootstrap', { timeout: 60_000 }, () =>
     withSeedDatabase(async (db) => {
       await expect(runDevSeed(db, { nodeEnv: 'development' })).rejects.toThrow(/pnpm db:seed/);

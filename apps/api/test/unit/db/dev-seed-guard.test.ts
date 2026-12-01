@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { loadTestSeedEnv } from '../../../src/db/seed/cli-support.js';
-import { assertDevSeedAllowed, DevSeedRefusedError } from '../../../src/db/seed/dev-data.js';
+import {
+  assertDevSeedAllowed,
+  DEV_PASSWORD,
+  DevSeedRefusedError,
+  devSeedPassword,
+} from '../../../src/db/seed/dev-data.js';
 
 describe('assertDevSeedAllowed (test data only outside production, or with SEED_DEMO=true)', () => {
   it.each([
@@ -39,5 +44,19 @@ describe('loadTestSeedEnv', () => {
 
   it('refuses anything other than true or false', () => {
     expect(() => loadTestSeedEnv({ SEED_DEMO: 'yes' })).toThrow(/SEED_DEMO/);
+  });
+
+  it('reads DEMO_PASSWORD only when present and long enough', () => {
+    expect(loadTestSeedEnv({}).DEMO_PASSWORD).toBeUndefined();
+    expect(loadTestSeedEnv({ DEMO_PASSWORD: '' }).DEMO_PASSWORD).toBeUndefined();
+    expect(loadTestSeedEnv({ DEMO_PASSWORD: 'a'.repeat(16) }).DEMO_PASSWORD).toBe('a'.repeat(16));
+    expect(() => loadTestSeedEnv({ DEMO_PASSWORD: 'short' })).toThrow(/DEMO_PASSWORD/);
+  });
+});
+
+describe('devSeedPassword', () => {
+  it('uses DEMO_PASSWORD when given, the development password otherwise', () => {
+    expect(devSeedPassword({})).toBe(DEV_PASSWORD);
+    expect(devSeedPassword({ password: 'otra-contrasena-larga' })).toBe('otra-contrasena-larga');
   });
 });

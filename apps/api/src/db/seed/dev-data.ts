@@ -33,7 +33,10 @@ import {
 // It runs on top of the bootstrap (it needs the superadmin and the officers) and never with
 // NODE_ENV=production, unless SEED_DEMO=true marks a test environment (assertDevSeedAllowed).
 
-/** Password of every development account, the superadmin included (printed by the CLI). */
+/**
+ * Password of every development account, the superadmin included (printed by the CLI), unless
+ * DEMO_PASSWORD gives another one (a deployed test environment, never printed).
+ */
 export const DEV_PASSWORD = 'desarrollo-bella-vista';
 
 export const DEV_AUDIT_REASON = 'Datos de desarrollo (pnpm db:seed:dev)';
@@ -57,6 +60,13 @@ export interface DevSeedOptions {
   nodeEnv: string;
   /** SEED_DEMO=true: a production build deployed only for testing may load test data. */
   seedDemo?: boolean;
+  /** DEMO_PASSWORD: password of the test accounts instead of DEV_PASSWORD. */
+  password?: string;
+}
+
+/** The password the test accounts get: DEMO_PASSWORD when given, DEV_PASSWORD otherwise. */
+export function devSeedPassword(options: Pick<DevSeedOptions, 'password'>): string {
+  return options.password ?? DEV_PASSWORD;
 }
 
 /**
@@ -278,7 +288,7 @@ const PAYMENTS: PaymentSeed[] = [
 
 export async function runDevSeed(db: Database, options: DevSeedOptions): Promise<DevSeedResult> {
   assertDevSeedAllowed(options);
-  const devPasswordHash = await hashPassword(DEV_PASSWORD);
+  const devPasswordHash = await hashPassword(devSeedPassword(options));
 
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${SEED_LOCK_KEY}))`);
@@ -639,7 +649,7 @@ export async function runDevSeed(db: Database, options: DevSeedOptions): Promise
 }
 
 /**
- * Gives the bootstrap superadmin DEV_PASSWORD without a forced change, so every role signs in
+ * Gives the bootstrap superadmin the test password (devSeedPassword) without a forced change, so every role signs in
  * with a known password in development (REST Client files in http/). It runs on every
  * `pnpm db:seed:dev`, also on an already seeded database, and does nothing once applied.
  * Returns the superadmin's username.
@@ -649,7 +659,7 @@ export async function applyDevSuperadminPassword(
   options: DevSeedOptions,
 ): Promise<{ username: string; changed: boolean }> {
   assertDevSeedAllowed(options);
-  const devPasswordHash = await hashPassword(DEV_PASSWORD);
+  const devPasswordHash = await hashPassword(devSeedPassword(options));
 
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${SEED_LOCK_KEY}))`);
@@ -669,7 +679,10 @@ export async function applyDevSuperadminPassword(
         'La base no ha sido arrancada: ejecute primero pnpm db:seed (D-27).',
       );
     }
-    if (!sa.mustChangePassword && (await verifyPassword(sa.passwordHash, DEV_PASSWORD))) {
+    if (
+      !sa.mustChangePassword &&
+      (await verifyPassword(sa.passwordHash, devSeedPassword(options)))
+    ) {
       return { username: sa.username, changed: false };
     }
 

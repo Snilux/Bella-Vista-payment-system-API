@@ -17,13 +17,15 @@ export type SeedEnv = z.infer<typeof seedEnvSchema>;
 
 /**
  * Variables of the test-data seeds (db:seed:dev and db:seed:demo), not of the API.
- * SEED_DEMO=true lets them run on a NODE_ENV=production build deployed only for testing.
+ * SEED_DEMO=true lets them run on a NODE_ENV=production build deployed only for testing;
+ * DEMO_PASSWORD replaces the development password of the test accounts (never printed).
  */
 export const testSeedEnvSchema = z.object({
   SEED_DEMO: z
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  DEMO_PASSWORD: z.string().min(16).optional(),
 });
 
 export type TestSeedEnv = z.infer<typeof testSeedEnvSchema>;

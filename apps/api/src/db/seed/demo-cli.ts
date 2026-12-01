@@ -21,7 +21,7 @@ import { businessDate } from '../../lib/dates.js';
 import { createDb } from '../client.js';
 import { agreement, roleAssignment, userAccount } from '../schema/index.js';
 import { createSeedLogger, loadTestSeedEnv } from './cli-support.js';
-import { assertDevSeedAllowed, DevSeedRefusedError } from './dev-data.js';
+import { assertDevSeedAllowed, DEV_PASSWORD, DevSeedRefusedError } from './dev-data.js';
 
 // `pnpm db:seed:demo`: more test data on top of `pnpm db:seed:dev`, loaded THROUGH THE API (the
 // same rules, transactions, idempotency and audit log as the app), so every screen has
@@ -35,11 +35,9 @@ const MARKER_TOPIC = 'Datos de prueba ampliados (pnpm db:seed:demo)';
 
 const env = loadEnv();
 const log = createSeedLogger(env);
+const testEnv = loadTestSeedEnv();
 try {
-  assertDevSeedAllowed(
-    { nodeEnv: env.NODE_ENV, seedDemo: loadTestSeedEnv().SEED_DEMO },
-    'pnpm db:seed:demo',
-  );
+  assertDevSeedAllowed({ nodeEnv: env.NODE_ENV, seedDemo: testEnv.SEED_DEMO }, 'pnpm db:seed:demo');
 } catch (error) {
   if (!(error instanceof DevSeedRefusedError)) throw error;
   log.error(error.message);
@@ -484,7 +482,7 @@ try {
   process.stdout.write(
     [
       '',
-      '  Datos de prueba ampliados cargados (contraseña de todas las cuentas: desarrollo-bella-vista):',
+      `  Datos de prueba ampliados cargados (contraseña de todas las cuentas: ${testEnv.DEMO_PASSWORD === undefined ? DEV_PASSWORD : 'la de DEMO_PASSWORD'}):`,
       ...summary.map((line) => `  - ${line}`),
       '',
       '  Guía para probarlos: README → «Datos de prueba ampliados».',
