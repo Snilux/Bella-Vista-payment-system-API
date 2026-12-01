@@ -95,7 +95,7 @@ La API se conecta como `agua_api`, con permisos limitados. Su contraseña sale *
 
 ## Datos de desarrollo
 
-Con la base migrada, cargue el arranque y los datos de prueba (solo en desarrollo: `pnpm db:seed:dev` se niega con `NODE_ENV=production`):
+Con la base migrada, cargue el arranque y los datos de prueba (solo en desarrollo: `pnpm db:seed:dev` se niega con `NODE_ENV=production`, salvo con `SEED_DEMO=true` en un ambiente solo de pruebas):
 
 ```bash
 cp arranque.example.json arranque.json   # la primera vez
@@ -128,7 +128,7 @@ Para que cada pantalla tenga algo que mostrar, después de `pnpm db:seed:dev` ej
 pnpm db:seed:demo
 ```
 
-Carga los casos **a través de la API** (mismas reglas, bitácora y cajas que la app) con fechas relativas a hoy, y al final imprime un resumen con los folios. Se ejecuta una sola vez: la segunda avisa que ya se cargaron y no hace nada. Si un paso falla, lo anterior se queda; para empezar de cero borre los datos de la base (en [Mantenimiento](#mantenimiento)) y repita `pnpm db:migrate`, `pnpm db:seed`, `pnpm db:seed:dev` y `pnpm db:seed:demo`. No se ejecuta con `NODE_ENV=production`.
+Carga los casos **a través de la API** (mismas reglas, bitácora y cajas que la app) con fechas relativas a hoy, y al final imprime un resumen con los folios. Se ejecuta una sola vez: la segunda avisa que ya se cargaron y no hace nada. Si un paso falla, lo anterior se queda; para empezar de cero borre los datos de la base (en [Mantenimiento](#mantenimiento)) y repita `pnpm db:migrate`, `pnpm db:seed`, `pnpm db:seed:dev` y `pnpm db:seed:demo`. No se ejecuta con `NODE_ENV=production`, salvo con `SEED_DEMO=true` (ambiente solo de pruebas, [docs/despliegue-pruebas.md](docs/despliegue-pruebas.md)).
 
 Qué agrega y cómo probarlo (todas las cuentas usan `desarrollo-bella-vista`):
 

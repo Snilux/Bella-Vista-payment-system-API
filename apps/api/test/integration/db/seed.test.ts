@@ -287,7 +287,26 @@ describe.skipIf(!testDatabaseUrl)('pnpm db:seed:dev (development data)', () => {
     await expect(runDevSeed(unusedDb, { nodeEnv: 'production' })).rejects.toBeInstanceOf(
       DevSeedRefusedError,
     );
+    await expect(
+      runDevSeed(unusedDb, { nodeEnv: 'production', seedDemo: false }),
+    ).rejects.toBeInstanceOf(DevSeedRefusedError);
   });
+
+  it(
+    'runs with NODE_ENV=production when SEED_DEMO=true (test environment)',
+    {
+      timeout: 60_000,
+    },
+    () =>
+      withSeedDatabase(async (db) => {
+        await bootstrap(db);
+        const options = { nodeEnv: 'production', seedDemo: true };
+        expect((await runDevSeed(db, options)).status).toBe('created');
+        expect((await applyDevSuperadminPassword(db, options)).changed).toBe(true);
+        expect(await applyDevOpeningFee(db, options)).toEqual({ changed: true });
+        await applyDevClosings(db, { ...options, today: '2026-11-18' });
+      }),
+  );
 
   it('requires the initial bootstrap', { timeout: 60_000 }, () =>
     withSeedDatabase(async (db) => {

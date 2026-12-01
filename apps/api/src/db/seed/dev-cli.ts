@@ -1,39 +1,46 @@
 import { businessDate } from '../../lib/dates.js';
 import { createDb } from '../client.js';
-import { createSeedLogger, loadSeedEnv } from './cli-support.js';
+import { createSeedLogger, loadSeedEnv, loadTestSeedEnv } from './cli-support.js';
 import {
   applyDevClosings,
   applyDevOpeningFee,
   applyDevSuperadminPassword,
+  assertDevSeedAllowed,
   DEV_PASSWORD,
+  type DevSeedOptions,
   DevSeedRefusedError,
   runDevSeed,
 } from './dev-data.js';
 
 // `pnpm db:seed:dev`: development data on top of the bootstrap, and a known password for the
-// superadmin (also on an already seeded database). Refuses NODE_ENV=production.
+// superadmin (also on an already seeded database). Refuses NODE_ENV=production unless
+// SEED_DEMO=true (a production build deployed only for testing).
 
 const env = loadSeedEnv();
 const log = createSeedLogger(env);
+const options: DevSeedOptions = { nodeEnv: env.NODE_ENV, seedDemo: loadTestSeedEnv().SEED_DEMO };
 
-if (env.NODE_ENV === 'production') {
-  log.error('pnpm db:seed:dev no se ejecuta con NODE_ENV=production: solo carga datos de prueba.');
+try {
+  assertDevSeedAllowed(options);
+} catch (error) {
+  if (!(error instanceof DevSeedRefusedError)) throw error;
+  log.error(error.message);
   process.exit(1);
 }
 
 const { db, sql } = createDb(env.DATABASE_URL, { max: 1 });
 try {
-  const result = await runDevSeed(db, { nodeEnv: env.NODE_ENV });
-  const superadmin = await applyDevSuperadminPassword(db, { nodeEnv: env.NODE_ENV });
+  const result = await runDevSeed(db, options);
+  const superadmin = await applyDevSuperadminPassword(db, options);
   if (superadmin.changed) {
     log.info(`El superadministrador ${superadmin.username} ahora usa la contraseña de desarrollo.`);
   }
-  const openingFee = await applyDevOpeningFee(db, { nodeEnv: env.NODE_ENV });
+  const openingFee = await applyDevOpeningFee(db, options);
   if (openingFee.changed) {
     log.info('La cuota de apertura ahora tiene el importe de desarrollo ($1,500.00).');
   }
   const closings = await applyDevClosings(db, {
-    nodeEnv: env.NODE_ENV,
+    ...options,
     today: businessDate(new Date(), env.BUSINESS_TIMEZONE),
   });
   if (closings.closed > 0) {

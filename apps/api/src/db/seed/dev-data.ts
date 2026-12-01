@@ -31,7 +31,7 @@ import {
 // Development data (`pnpm db:seed:dev`, 3.1 §2.2): sections, blocks, leaders, members, homonyms,
 // connections with several units, historical rates and some payments, to exercise the API.
 // It runs on top of the bootstrap (it needs the superadmin and the officers) and never with
-// NODE_ENV=production.
+// NODE_ENV=production, unless SEED_DEMO=true marks a test environment (assertDevSeedAllowed).
 
 /** Password of every development account, the superadmin included (printed by the CLI). */
 export const DEV_PASSWORD = 'desarrollo-bella-vista';
@@ -55,6 +55,20 @@ export type DevSeedResult =
 
 export interface DevSeedOptions {
   nodeEnv: string;
+  /** SEED_DEMO=true: a production build deployed only for testing may load test data. */
+  seedDemo?: boolean;
+}
+
+/**
+ * Test data never reaches real data: with NODE_ENV=production the development and demo seeds
+ * refuse to run unless SEED_DEMO=true says the environment exists only for testing.
+ */
+export function assertDevSeedAllowed(options: DevSeedOptions, command = 'pnpm db:seed:dev'): void {
+  if (options.nodeEnv === 'production' && options.seedDemo !== true) {
+    throw new DevSeedRefusedError(
+      `${command} no se ejecuta con NODE_ENV=production salvo con SEED_DEMO=true (ambiente de pruebas): solo carga datos de prueba.`,
+    );
+  }
 }
 
 // Same lock as the bootstrap: neither script runs while the other one does.
@@ -263,11 +277,7 @@ const PAYMENTS: PaymentSeed[] = [
 ];
 
 export async function runDevSeed(db: Database, options: DevSeedOptions): Promise<DevSeedResult> {
-  if (options.nodeEnv === 'production') {
-    throw new DevSeedRefusedError(
-      'pnpm db:seed:dev no se ejecuta con NODE_ENV=production: solo carga datos de prueba.',
-    );
-  }
+  assertDevSeedAllowed(options);
   const devPasswordHash = await hashPassword(DEV_PASSWORD);
 
   return db.transaction(async (tx) => {
@@ -638,11 +648,7 @@ export async function applyDevSuperadminPassword(
   db: Database,
   options: DevSeedOptions,
 ): Promise<{ username: string; changed: boolean }> {
-  if (options.nodeEnv === 'production') {
-    throw new DevSeedRefusedError(
-      'pnpm db:seed:dev no se ejecuta con NODE_ENV=production: solo carga datos de prueba.',
-    );
-  }
+  assertDevSeedAllowed(options);
   const devPasswordHash = await hashPassword(DEV_PASSWORD);
 
   return db.transaction(async (tx) => {
@@ -706,11 +712,7 @@ export async function applyDevOpeningFee(
   db: Database,
   options: DevSeedOptions,
 ): Promise<{ changed: boolean }> {
-  if (options.nodeEnv === 'production') {
-    throw new DevSeedRefusedError(
-      'pnpm db:seed:dev no se ejecuta con NODE_ENV=production: solo carga datos de prueba.',
-    );
-  }
+  assertDevSeedAllowed(options);
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${SEED_LOCK_KEY}))`);
     const [opening] = await tx.select({ id: fee.id }).from(fee).where(eq(fee.type, 'opening'));
@@ -796,11 +798,7 @@ export async function applyDevClosings(
   db: Database,
   options: DevSeedOptions & { today: string },
 ): Promise<{ closed: number }> {
-  if (options.nodeEnv === 'production') {
-    throw new DevSeedRefusedError(
-      'pnpm db:seed:dev no se ejecuta con NODE_ENV=production: solo carga datos de prueba.',
-    );
-  }
+  assertDevSeedAllowed(options);
   // The last month to close: two months before the current one (the previous one stays open).
   const [year, month] = options.today.split('-').map(Number) as [number, number];
   const last = new Date(Date.UTC(year, month - 3, 1)).toISOString().slice(0, 7);

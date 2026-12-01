@@ -1,5 +1,5 @@
 import { pino } from 'pino';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { envSchema } from '../../config/env.js';
 import { loggerOptions } from '../../config/logger.js';
 
@@ -14,6 +14,25 @@ const seedEnvSchema = envSchema.pick({
 });
 
 export type SeedEnv = z.infer<typeof seedEnvSchema>;
+
+/**
+ * Variables of the test-data seeds (db:seed:dev and db:seed:demo), not of the API.
+ * SEED_DEMO=true lets them run on a NODE_ENV=production build deployed only for testing.
+ */
+export const testSeedEnvSchema = z.object({
+  SEED_DEMO: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+});
+
+export type TestSeedEnv = z.infer<typeof testSeedEnvSchema>;
+
+export function loadTestSeedEnv(
+  source: Record<string, string | undefined> = process.env,
+): TestSeedEnv {
+  return parseCliEnv(testSeedEnvSchema, source);
+}
 
 export function loadSeedEnv(source: Record<string, string | undefined> = process.env): SeedEnv {
   return parseCliEnv(seedEnvSchema, source);
